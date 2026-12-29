@@ -27,4 +27,20 @@ bias which sources you hit first and which queries you use.
 
 ## Entries
 
-(none yet — first run should add one here)
+### 2026-12-29 — data layer rebuilt (maintenance entry, not a brief run)
+- **ECB Data Portal (data-api.ecb.europa.eu) is now the first call for FX and the euro curve.**
+  Run `bash tools/market-data.sh`. Free, no key, ~3s, and every figure carries the ECB's own
+  observation date. Covers EUR/USD, EUR/JPY, EUR/GBP, EUR/CHF (+ derived USD/JPY, GBP/USD) and
+  the euro-area AAA curve 1Y/2Y/5Y/10Y/30Y with d/d bp moves. Do NOT search for these any more.
+- **BAD — stooq.com:** CSV endpoints (`/q/l/`, `/q/d/l/`) now sit behind a JavaScript browser
+  check and return HTTP 404 to any plain HTTP client. Unusable without a real browser.
+- **BAD — query1/query2.finance.yahoo.com:** hard HTTP 429 ("Edge: Too Many Requests") from this
+  network's IP range on plain requests. Not a UA problem; do not try to work around it.
+- **Consequence:** no free API exists here for equity index levels, Brent/gold/copper or UST
+  yields. Those remain search-sourced — which is where the whole level budget should now go.
+- **Root cause of the old brief's blank tables:** general web search indexes news articles, not
+  price data. Searching "DAX close today" returns prior-year or undated numbers. Prefer WebFetch
+  against a specific quote page, and use WebSearch "extended" mode when standard returns stale.
+- **Also fixed this run:** the no-push rule that silently discarded this file after every run.
+  See README.md. If this entry is the newest one you can see and the date is far in the past,
+  the push is broken again — say so in the brief.

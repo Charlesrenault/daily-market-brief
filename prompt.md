@@ -4,7 +4,8 @@ COST DISCIPLINE — read this first, it overrides anything else that contradicts
   WebSearch/WebFetch. Deep-research's multi-agent fan-out + adversarial "≥2/3 refute kills the
   claim" verification is far too strict for routine, fresh, single-sourced market data — a past
   run burned ~15 minutes and ~1.3M tokens across 45 sub-agents and returned almost nothing usable.
-- Budget roughly 12-15 WebSearch calls total. Combine related instruments into ONE query
+- Budget roughly 10-12 WebSearch calls total (down from 12-15: FX and the euro-area curve now
+  come free from tools/market-data.sh, so spend the budget on equities, commodities and news). Combine related instruments into ONE query
   instead of one per instrument, e.g. "S&P 500 Nasdaq Dow STOXX 600 DAX CAC FTSE close today"
   or "EUR/USD DXY USD/JPY GBP/USD today" rather than five separate searches.
 - The Stock Spotlight section (see Section 9) has its own ~3-call sub-budget on top of the
@@ -23,6 +24,25 @@ every run, or the entire memory loop (source-notes.md, spotlight-log.md, the bri
 silently resets to empty on the next run. Use `git push origin HEAD:main`. Do not open a pull
 request. If the push fails, retry once; if it still fails, say so plainly at the top of your
 final reply so the user knows that run's memory was lost — do not quietly swallow it.
+
+HARD DATA FIRST — run this before any web search:
+    bash tools/market-data.sh
+It returns, in about three seconds and with the ECB's own observation date on every figure:
+EUR/USD, EUR/JPY, EUR/GBP, EUR/CHF (plus derived USD/JPY and GBP/USD) with d/d moves, and the
+euro-area AAA government yield curve at 1Y/2Y/5Y/10Y/30Y with d/d moves in bp and the 2s10s
+slope. These figures are authoritative and already on the trusted-source list — use them as-is,
+cite "ECB Data Portal, as of <date>", and DO NOT spend a single search re-checking any of them.
+Caveats the script prints and you must respect: the AAA curve is a Bund *proxy*, not the Bund —
+label it that way; it does not carry BTP, OAT or Gilt, so the BTP-Bund spread still needs a
+search or an honest n/a; the rates are a daily fixing, not intraday, and are absent on TARGET
+holidays. If the script prints "unavailable", fall back to search and say so inline.
+
+DEAD ENDS — do not spend time rediscovering these (verified 28-29 Dec 2026):
+- stooq.com CSV endpoints: behind a JavaScript browser check, return 404 to any HTTP client.
+- query1/query2.finance.yahoo.com: hard HTTP 429 from this network's IP range, no UA will fix
+  it, and attempting to disguise the client is out of bounds. Treat Yahoo as unavailable here.
+- There is therefore NO free API for equity index levels, Brent/gold/copper or UST yields in
+  this environment. Those stay search-sourced — spend the search budget there, not on FX.
 
 Read source-notes.md in this repo fully before doing anything else. Let its GOOD/BAD source
 and query notes bias where you search first — don't re-discover from scratch each time.
@@ -71,13 +91,14 @@ list above. Do not rely on memory for figures.
 OUTPUT STRUCTURE:
 0. TOP OF THE TAPE (3-5 bullets: event + market read + who it hits)
 1. INDICES & CROSS-ASSET —
-   CORE (always attempt, these are the reader's daily must-haves): S&P 500, Nasdaq, STOXX 600,
-   DAX, CAC 40, FTSE 100; UST 10Y, Bund 10Y, BTP-Bund spread; Brent, gold; EUR/USD, DXY,
-   USD/JPY. Spend your level-checking budget here FIRST — a European reader's brief with blank
-   European indices is a failed brief.
+   FROM THE SCRIPT (free, dated, zero searches): EUR/USD, USD/JPY, GBP/USD, EUR/GBP, EUR/CHF;
+   euro-area AAA curve 1Y/2Y/5Y/10Y/30Y + 2s10s. Report the curve as a Bund proxy, not the Bund.
+   CORE VIA SEARCH (the reader's daily must-haves that the script cannot supply — spend your
+   level budget here FIRST, because a European reader's brief with blank European indices is a
+   failed brief): S&P 500, Nasdaq, STOXX 600, DAX, CAC 40, FTSE 100; UST 10Y; Brent, gold.
    SECONDARY (include only if a level surfaces cleanly in a search you were already running —
-   never spend a dedicated call): Dow, FTSE MIB, IBEX, Nikkei, HSI, CSI 300, UST 2Y, OAT, Gilt,
-   WTI, TTF gas, copper, BTC/ETH.
+   never spend a dedicated call): Dow, FTSE MIB, IBEX, Nikkei, HSI, CSI 300, UST 2Y, DXY,
+   BTP-Bund spread, OAT, Gilt, WTI, TTF gas, copper, BTC/ETH.
    For each: level, move, as-of date, driver. Omit empty secondary rows entirely rather than
    printing a table of dashes.
 2. EUROPE FOCUS — ECB/euro-area policy signals; EU macro prints last 24h + due today (PMIs,
