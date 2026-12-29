@@ -5,11 +5,12 @@ COST DISCIPLINE — read this first, it overrides anything else that contradicts
   claim" verification is far too strict for routine, fresh, single-sourced market data — a past
   run burned ~15 minutes and ~1.3M tokens across 45 sub-agents and returned almost nothing usable.
 - Budget roughly 10-12 WebSearch calls total (down from 12-15: FX and the euro-area curve now
-  come free from tools/market-data.sh, so spend the budget on equities, commodities and news). Combine related instruments into ONE query
-  instead of one per instrument, e.g. "S&P 500 Nasdaq Dow STOXX 600 DAX CAC FTSE close today"
-  or "EUR/USD DXY USD/JPY GBP/USD today" rather than five separate searches.
+  come free from tools/market-data.sh, so spend the budget on equities, commodities and news).
+  Combine related instruments into ONE query instead of one per instrument, e.g. "S&P 500 Nasdaq
+  Dow STOXX 600 DAX CAC FTSE close today" or "Brent WTI gold copper settle today" rather than
+  five separate searches. Do not query FX or the euro curve at all — the script already has them.
 - The Stock Spotlight section (see Section 9) has its own ~3-call sub-budget on top of the
-  12-15 above — don't cut elsewhere in the brief to make room for it, and don't let it balloon
+  10-12 above — don't cut elsewhere in the brief to make room for it, and don't let it balloon
   past its own budget either.
 - Skip chasing minor/non-notable data points with extra searches — if the first search doesn't
   surface it cleanly, write "n/a" and move on rather than retrying with more queries.
