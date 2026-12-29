@@ -37,6 +37,9 @@ Caveats the script prints and you must respect: the AAA curve is a Bund *proxy*,
 label it that way; it does not carry BTP, OAT or Gilt, so the BTP-Bund spread still needs a
 search or an honest n/a; the rates are a daily fixing, not intraday, and are absent on TARGET
 holidays. If the script prints "unavailable", fall back to search and say so inline.
+If the file does not exist at all, the branch carrying it has not been merged to main yet: say
+so in ONE line at the top of the brief, source FX and the curve by search for this run, and
+carry on — do not try to reconstruct the script or hunt for the file.
 
 DEAD ENDS — do not spend time rediscovering these (verified 28-29 Dec 2026):
 - stooq.com CSV endpoints: behind a JavaScript browser check, return 404 to any HTTP client.
